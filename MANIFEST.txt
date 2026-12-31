@@ -25,6 +25,7 @@ Included evidence:
 - OPERATIONS.md
 - WORK_RECORD.md
 - .github/workflows/release.yml
+- LOAD_RESULT.md
 - .git (release tag v1.0.0-final)
 
 Not included:
