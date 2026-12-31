@@ -367,33 +367,90 @@ function Planner() {
   );
 }
 function Capture() {
-  const { night, role, command, world } = useContext(Night);
+  const { night, role, command, world, id } = useContext(Night);
   const [site, pick] = useState(""),
-    [kind, select] = useState("MISS");
+    [kind, select] = useState("MISS"),
+    [start, setStart] = useState(""),
+    [end, setEnd] = useState(""),
+    [stableKey, setStableKey] = useState(""),
+    [status, setStatus] = useState("No pending draft");
   const current = night.sites.includes(site) ? site : night.sites[0];
   const rev =
     (night.reports.find((r) => r.station === current)?.revision || 0) + 1;
-  function submit(e) {
+  const draftKey = `umbra:draft:${role}:${id}`;
+
+  useEffect(() => {
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(draftKey) || "null");
+      if (draft) {
+        pick(draft.station || "");
+        select(draft.kind || "MISS");
+        setStart(draft.start == null ? "" : String(draft.start));
+        setEnd(draft.end == null ? "" : String(draft.end));
+        setStableKey(draft.key || "");
+        setStatus("Pending draft restored");
+      }
+    } catch {
+      setStatus("Rejected draft could not be restored");
+    }
+  }, [draftKey, id]);
+
+  function remember(station, nextKind, nextStart, nextEnd, key = stableKey) {
+    sessionStorage.setItem(
+      draftKey,
+      JSON.stringify({
+        key,
+        station,
+        kind: nextKind,
+        ...(nextKind === "HIT"
+          ? {
+              start: nextStart === "" ? undefined : +nextStart,
+              end: nextEnd === "" ? undefined : +nextEnd,
+            }
+          : {}),
+      }),
+    );
+  }
+
+  async function submit(e) {
     e.preventDefault();
-    const form = new FormData(e.currentTarget);
-    command({
+    const key = stableKey || crypto.randomUUID();
+    setStableKey(key);
+    remember(current, kind, start, end, key);
+    const body = {
       action: "report",
+      key,
       station: current,
       kind,
       revision: rev,
-      ...(kind === "HIT"
-        ? { start: +form.get("start"), end: +form.get("end") }
-        : {}),
-    });
+      ...(kind === "HIT" ? { start: +start, end: +end } : {}),
+    };
+    setStatus("Pending acknowledgement; retry is safe");
+    const result = await command(body);
+    if (result) {
+      sessionStorage.removeItem(draftKey);
+      setStableKey("");
+      setStatus("Accepted reading acknowledged");
+    } else {
+      setStatus("Rejected or unavailable; retry with the retained draft");
+    }
   }
+
   return (
     <>
       <h2>Observation console</h2>
       {night.phase === "Live" && role === "observer" && (
         <form className="panel" onSubmit={submit}>
+          <p role="status">{status}</p>
           <label>
             Station
-            <select value={current} onChange={(e) => pick(e.target.value)}>
+            <select
+              value={current || ""}
+              onChange={(e) => {
+                pick(e.target.value);
+                remember(e.target.value, kind, start, end);
+              }}
+            >
               {night.sites.map((s) => (
                 <option key={s}>{s}</option>
               ))}
@@ -401,26 +458,54 @@ function Capture() {
           </label>
           <label>
             Signal
-            <select value={kind} onChange={(e) => select(e.target.value)}>
+            <select
+              value={kind}
+              onChange={(e) => {
+                select(e.target.value);
+                remember(current, e.target.value, start, end);
+              }}
+            >
               {["HIT", "MISS", "CLOUD"].map((x) => (
                 <option key={x}>{x}</option>
               ))}
             </select>
           </label>
-          {kind === "HIT" &&
-            ["start", "end"].map((x) => (
-              <label key={x}>
-                {x} (local ms)
+          {kind === "HIT" && (
+            <>
+              <label>
+                start (local ms)
                 <input
-                  name={x}
+                  name="start"
                   required
                   type="number"
                   min="-60000"
                   max="60000"
+                  value={start}
+                  onChange={(e) => {
+                    setStart(e.target.value);
+                    remember(current, kind, e.target.value, end);
+                  }}
                 />
               </label>
-            ))}
+              <label>
+                end (local ms)
+                <input
+                  name="end"
+                  required
+                  type="number"
+                  min="-60000"
+                  max="60000"
+                  value={end}
+                  onChange={(e) => {
+                    setEnd(e.target.value);
+                    remember(current, kind, start, e.target.value);
+                  }}
+                />
+              </label>
+            </>
+          )}
           <button>Submit revision {rev}</button>
+          {stableKey && <small>Safe retry key retained for this draft</small>}
         </form>
       )}
       {night.sites.map((s) => {
@@ -440,6 +525,7 @@ function Capture() {
     </>
   );
 }
+
 function Evidence() {
   const { night, id, run } = useContext(Night);
   const [past, show] = useState(null),
@@ -518,6 +604,7 @@ function Evidence() {
                   reports: s.reports,
                   distribution: s.posterior,
                   verdict: review?.verdict || "Inconclusive",
+                  evidenceExport: "journal remains available separately",
                 },
                 null,
                 2,
@@ -554,6 +641,7 @@ function Evidence() {
     </div>
   );
 }
+
 function Desk({ role, logout }) {
   const [id, change] = useState(localStorage.campaign || "eclipse"),
     [world, set] = useState(null),
@@ -562,24 +650,25 @@ function Desk({ role, logout }) {
   async function run(fn) {
     try {
       tell("");
-      await fn();
+      return await fn();
     } catch (e) {
       tell(e.message);
+      return null;
     }
   }
   useEffect(() => {
     run(async () => set(await api("api/sky")));
   }, []);
   const command = (body) =>
-    run(async () =>
-      update(
-        await api("api/night/" + id, {
-          ...body,
-          key: crypto.randomUUID(),
-          version: night.version,
-        }),
-      ),
-    );
+    run(async () => {
+      const result = await api("api/night/" + id, {
+        ...body,
+        key: body.key || crypto.randomUUID(),
+        version: night.version,
+      });
+      update(result);
+      return result;
+    });
   return (
     <main className="container py-4">
       <header>
@@ -601,7 +690,17 @@ function Desk({ role, logout }) {
           />
           <button>Open</button>
         </form>
-        <button onClick={logout}>Sign out</button>
+        <button
+          onClick={() => {
+            Object.keys(sessionStorage)
+              .filter((key) => key.startsWith("umbra:draft:"))
+              .forEach((key) => sessionStorage.removeItem(key));
+            sessionStorage.clear();
+            logout();
+          }}
+        >
+          Sign out
+        </button>
       </header>
       <nav>
         {[
@@ -637,6 +736,7 @@ function Desk({ role, logout }) {
     </main>
   );
 }
+
 function App() {
   const [role, enter] = useState(sessionStorage.role);
   return role ? (
@@ -651,6 +751,7 @@ function App() {
     <Login enter={enter} />
   );
 }
+
 createRoot(document.getElementById("root")).render(
   <Provider store={store}>
     <HashRouter>

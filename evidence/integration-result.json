@@ -1,0 +1,11 @@
+{
+  "campaign": "integration-mybciwvr",
+  "finalVersion": 6,
+  "finalPhase": "Sealed",
+  "journalEntries": 6,
+  "historicalVersion": 1,
+  "repeatedPlanVersion": 1,
+  "repeatedPlanEqual": true,
+  "reusedKeyConflict": 409,
+  "staleConflict": 409
+}

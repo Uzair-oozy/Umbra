@@ -1,0 +1,30 @@
+﻿{
+    "status":  "success",
+    "data":  {
+                 "resultType":  "vector",
+                 "result":  [
+                                {
+                                    "metric":  {
+                                                   "__name__":  "up",
+                                                   "instance":  "east:3000",
+                                                   "job":  "umbra"
+                                               },
+                                    "value":  [
+                                                  1798708108.943,
+                                                  "1"
+                                              ]
+                                },
+                                {
+                                    "metric":  {
+                                                   "__name__":  "up",
+                                                   "instance":  "west:3000",
+                                                   "job":  "umbra"
+                                               },
+                                    "value":  [
+                                                  1798708108.943,
+                                                  "0"
+                                              ]
+                                }
+                            ]
+             }
+}

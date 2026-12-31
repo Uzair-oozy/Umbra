@@ -1,0 +1,12 @@
+{
+  "seed": 3012026,
+  "operations": 1000,
+  "clients": 20,
+  "acceptedDecisions": 100,
+  "successful": 1000,
+  "failed": 0,
+  "deliberateConflicts": 0,
+  "p50Ms": 17.170799999999986,
+  "p95Ms": 74.2530999999999,
+  "catalogueStations": 12
+}

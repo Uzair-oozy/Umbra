@@ -27,6 +27,23 @@ Included evidence:
 - .github/workflows/release.yml
 - LOAD_RESULT.md
 - .git (release tag v1.0.0-final)
+- evidence/README.md
+- evidence/integration-result.json
+- evidence/e2e-results.json
+- evidence/screenshots/
+- evidence/playwright-report/
+- evidence/grafana.png
+- evidence/prometheus-up.json
+- evidence/prometheus-loss.json
+- evidence/healthy-load.json
+- evidence/lost-replica-load.json
+- evidence/recovery-load.json
+- evidence/umbra.sql
+- evidence/DISTRIBUTED_REPORT.md
+- evidence/POSTGRESQL_RESTORE.md
+- evidence/REDIS_REPORT.md
+- evidence/RELEASE_RECORD.md
+- USABILITY_RECORD.md
 
 Not included:
 - node_modules/
