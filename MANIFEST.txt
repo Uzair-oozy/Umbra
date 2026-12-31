@@ -20,6 +20,12 @@ Included evidence:
 - ops/ (PostgreSQL schema, Prometheus, Grafana and NGINX configuration)
 - ops/Umbra.postman_collection.json
 - .github/ (delivery workflow)
+- SCIENTIFIC_REPORT.md
+- ENGINEERING_RECORD.md
+- OPERATIONS.md
+- WORK_RECORD.md
+- .github/workflows/release.yml
+- .git (release tag v1.0.0-final)
 
 Not included:
 - node_modules/
