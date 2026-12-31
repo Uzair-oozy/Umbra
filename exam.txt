@@ -1,0 +1,492 @@
+Page 1 of 10  
+ 
+Umbra: The Night a Star Disappeared 
+ 
+Introduction 
+A telescope operator watches a faint star near the edge of the frame. The brightness stays level. Over the radio, another station 
+reports that the same star vanished for almost two seconds. A third operator uploads a black frame. The director has one question 
+for you. Which of these observations tells us where the asteroid passed? 
+In this fictional observing campaign, a small asteroid crosses the line of sight to a distant star. Its shadow sweeps across a chain of 
+portable telescopes. Each observer sees only a narrow slice of the event. The length of a disappearance constrains the size of that 
+slice. A star that stays visible under clear skies places a boundary on the shadow. A cloud can obscure the very evidence needed to 
+tell the two apart. 
+Before the event, the network can afford to activate at most five of twelve stations. Several stations share the same weather. A site 
+with a poor chance of clear skies may be the only one that distinguishes two plausible paths. After the event, operators submit locally 
+timed observations over unreliable connections. By sunrise, an analyst must be able to defend the result using the evidence available 
+at any chosen decision. 
+You are the engineer responsible for Umbra. The director will use your software to commit real resources within the simulation. 
+Operators will work in separate browsers. An independent review panel will reproduce the published conclusion from your release 
+package without access to your development machines. 
+ 
+Problem Statement 
+Deliver a full stack application that chooses an observing network, predicts what each telescope could see, accepts field evidence 
+and reconstructs the most plausible shadow. The principal challenge is deciding what can be concluded when a rare event cannot be 
+repeated and different explanations fit the same evidence. 
+The starter repository represents an inherited system. The operating agreement on the following pages defines the behaviour the 
+observatory will accept. Preserve the published interfaces and the supplied data format. You may reorganise internal modules if you 
+retain a reproducible path from the original repository to the examined release. 
+A successful demonstration follows one decision from a change in a browser through a server, a database transaction and a scientific 
+calculation, then back to a second browser. The panel will ask what would have changed if one telescope had been deployed 
+elsewhere. Answer using the same application and a reproducible comparison. 
+Air University 
+Final Semester Examinations Fall 2026 
+Student Id:      __________________ 
+Subject: - Full Stack Web Development Lab 
+Total Marks: - 150 
+Class: - BSCS-5A 
+Semester: 5th  
+FM Name: - Mr. Obaid Ullah Khan 
+Date: - December 31, 2026 
+Course Code: - CS 301 L 
+Group: - 1  
+Section: - 5A 
+FM Signature: - 
+Time: 13:00 Hrs – 14:30 Hrs 
+Instructions: 
+1. This is a final examination. Internet and AI tools are permitted. 
+2. Use the supplied Umbra repository and synthetic observations. Read the entire operating agreement before making a release. 
+3. Submit one ZIP on Google Classroom containing a pdf file explaining what you have done in the exam. Include the source, 
+tests, release evidence. Exclude credentials, dependency folders and generated builds. Rename the zip file with your roll 
+number.  
+4. The examiner may change the campaign inputs. You will make and verify a change during the demonstration. 
+5. There is one integrated question printed on 10 pages. Follow the submission deadline on Google Classroom. Do not submit 
+node modules on GCR.  
+
+Page 2 of 10  
+Core Functionalities 
+The Observatory’s Reference Frame 
+The scientific rules below define a closed simulation. All distances use a flat, fictional coordinate system. The names identify 
+synthetic instruments. Do not interpret their coordinates as the locations of actual towns. Every student receives the same opening 
+catalogue. The review panel can substitute a different catalogue before the service starts. 
+• Read the event from data/sky.json. A station has a unique identifier, an along-track coordinate x, a cross-track coordinate 
+y, a weather zone, a deployment cost, a signed clock offset and three weather measurements. 
+• Read a candidate shadow as a disk with a unique identifier, a cross-track centre, a positive radius and a positive prior 
+weight. Divide each weight by the sum of all weights to obtain its prior probability. 
+• At network time zero the centre of each candidate is at x = 0. It moves in the positive x direction at the speed supplied in 
+kilometres per second. The cross-track centre remains constant. 
+• Draw the station positions and the moving disk on equal horizontal and vertical scales. Give the operator a time cursor, a 
+pause control, labelled axes and a way to inspect every candidate without changing the saved plan. 
+• Use the campaign clock for all calculations. Browser time zones, request arrival times and the computer running the 
+demonstration must have no effect on the predicted contact times. 
+ 
+Contact Geometry 
+For a station at (x, y) and a disk of radius R centred on the line y = c, let d be the absolute difference between y and c. A measurable 
+disappearance requires a positive length of travel through the disk. 
+• When d is less than R, the half-length of the path inside the disk is the square root of (R² − d²). Call this length L. The full 
+distance travelled between the two contacts is 2L kilometres. 
+• The first contact occurs at 1000(x − L) / v milliseconds and the last at 1000(x + L) / v milliseconds, where v is the supplied 
+speed. Round each contact once to the nearest integer, resolving an exact half towards positive infinity. 
+• When d equals or exceeds R, the predicted observation under clear skies is a MISS. Classify from geometry before 
+rounding. Preserve any positive duration at full precision for scientific display. 
+• A station records local milliseconds equal to network milliseconds plus its signed clock offset. Store the submitted 
+readings alongside the calibration used for interpretation. A later change to the catalogue must leave a sealed campaign 
+reproducible. 
+• For scale, a station at (0, 0) crossed centrally by a disk of radius 4 km travelling at 8 km/s would be inside the shadow for 
+one second. Use an independent calculation when checking your own results. 
+ 
+Campaign Inputs 
+• Use a campaign name of 1 to 40 lowercase letters, digits or hyphens. An unseen name opens at version zero. Keep the 
+catalogue, model identifier, operating parameters and evidence associated with that campaign. 
+• Validate the catalogue before admitting any decision. Reject duplicate identifiers, non-finite quantities, non-positive costs 
+or weights, and physically invalid inputs. Report which input was rejected in plain language. 
+• The assessed range is 6 to 18 stations, 3 to 10 candidate disks and a deployment limit of 1 to 6. At least one individual 
+station will be affordable. Provide a readable outcome if an exclusion leaves no feasible selection. 
+ 
+Field Log for Campaign Meridian 
+Use the reference catalogue for this independent rehearsal. The director chooses Bannu, Dadu, Gul, Jhelum and Kaghan, then locks 
+the network. All contact times below are local integer milliseconds. Treat each line as a radio message in the order received. 
+• Bannu reports MISS. Dadu reports a HIT beginning at −1490 and ending at 10. The director asks the analyst to preserve 
+the distribution at this point. 
+• Gul reports CLOUD. Jhelum reports a HIT between −140 and 1340. Kaghan reports MISS. Gul then supplies revision 2 
+from its recovered local recording, a HIT between −1325 and 1175. 
+• The director seals Meridian. Provide the recorded versions, corrected contacts, final probabilities and a comparison with 
+the earlier distribution. Use this campaign as evidence of interpretation, separate from the optimisation exercise. 
+
+Page 3 of 10  
+Forecasting the Night Sky 
+The Prediction Contract 
+A station can produce a useful measurement only if its local observing conditions permit it. The science team needs a probability of 
+usable skies for every station before spending its credits. A model that predicts whether the asteroid will cross the station answers a 
+different question. 
+• The archive in data/nights.json contains 120 synthetic nights for the twelve reference stations. Each row contains the night 
+number, station identifier, cloud cover and relative humidity in percent, wind speed in metres per second and a binary 
+usable label. 
+• Interpret a label of one as a reliable optical reading. Both a clear disappearance and a clear uninterrupted view can receive 
+this label. The archive contains no direct evidence about which candidate will occur on the examination night. 
+• Use nights 1 through 75 for fitting and 76 through 90 for development decisions. Keep nights 91 through 120 for the final 
+comparison. After choosing a configuration, a final fit on nights 1 through 90 is permissible. 
+• Compare a constant forecast estimated from the fitting data with a logistic regression and one alternative of your choice. 
+The alternative may be a calibrated decision tree, an empirical probability table or another method you can explain. 
+• Use only measurements available before deployment. Record how each input is transformed, how unfamiliar sites are 
+treated and how the service responds to absent or invalid weather readings. State the limits of your assumptions. 
+ 
+Measurement and Calibration 
+• A forecast q must lie between zero and one inclusive. Calculate the Brier score by averaging (q − usable)² over the 
+evaluation records. Smaller values indicate a smaller mean squared probability error. 
+• For each candidate model, present the evaluation count, Brier score and the observed usable fraction. Group predictions 
+into five equal-width probability bands. Include 1 in the last band and identify bands containing no observations. 
+• Show the mean prediction and observed fraction in each populated band. Let the analyst filter by station or weather zone 
+while retaining the sample count. Explain one case where the size of the sample limits the conclusion. 
+• Choose the operational model using development evidence. A more complex method earns no additional marks by itself. 
+Discuss whether a different model would materially change the selected network under the same budget. 
+• Export a versioned model with the feature order, transformations, learned parameters, data split, random seed where 
+relevant and a reproducible training command. A clean run must recreate the reported measurements to a declared 
+tolerance. 
+ 
+From Forecast to Decision 
+• The browser must show the model version used for a recommendation and the probabilities supplied to the optimiser. 
+Allow an analyst to inspect the measurements behind a station’s forecast without viewing the training source. 
+• A locked deployment retains the forecasts used at the moment of commitment. A new model may be evaluated against 
+that deployment in a separate comparison. Record which model produced each result. 
+• Repeat a campaign with the constant forecast. Identify one operational decision affected by the trained model or show 
+why the selected sites remain the same. Distinguish model performance on the archive from the scientific value of the 
+chosen sites. 
+• Provide an offline training and inference path. No paid service, external telescope, live weather feed or specialised 
+graphics hardware is required for examination. 
+ 
+A Decision the Director Can Understand 
+The director proposes sending every telescope to a site with a forecast above 70%. Compare that suggestion with the recommended 
+network. If too many sites qualify, apply the same decreasing-forecast rule used for the baseline on the next page. If none qualify, 
+report that the policy makes no deployment. 
+• Show how many credits the proposal uses and identify a pair of candidate shadows that it can or cannot distinguish. 
+Explain why a forecast with a better average score need not produce a different field decision. 
+• Retain a concise model record describing the population represented by the archive, its synthetic origin and a situation in 
+which using the model outside this simulation would be unjustified. 
+
+Page 4 of 10  
+Selecting a Network Under Uncertainty 
+What Makes a Station Valuable? 
+Two candidates may both predict a disappearance at the most reliable telescope. Reading that telescope alone cannot distinguish 
+them by presence or absence. A less reliable telescope further from the centre may separate them. The director therefore purchases 
+information about pairs of candidates, subject to a hard resource limit. 
+• For the reference campaign the director has 14 credits and may activate at most five distinct stations. A valid plan contains 
+at least one available station. Read both limits from the campaign data when the catalogue changes. 
+• For every unordered pair of different candidates A and B, identify selected stations at which exactly one disk predicts a 
+measurable disappearance. Only these stations distinguish that pair for the planning calculation. 
+• Within one weather zone, assume a common uniformly distributed visibility threshold for the night. A station is usable 
+when the threshold is below its forecast q. Different zones have independent thresholds. 
+• For each zone take the largest q among its distinguishing stations. Use zero if the zone has none. Denote that value by m. 
+The probability that the pair is distinguished is one minus the product of (1 − m) across all zones. 
+• Multiply that probability by the two normalised prior probabilities of A and B. Sum the contributions over unordered 
+pairs, counting each pair once. This sum is the plan’s score. Timing precision is reserved for subsequent reconstruction. 
+ 
+Making an Auditable Recommendation 
+• Select the feasible set with the highest score. Scores within 0.000000001 of the maximum are tied. Among tied plans 
+prefer the lowest total cost, then the fewest stations, then the lexicographically earliest sorted sequence of identifiers using 
+ASCII order. 
+• Show the proposed stations, total cost, unused credits, total score and number of feasible plans examined. Provide a 
+breakdown by pair with the contributing stations and zone probabilities. Round only the values shown to the user. 
+• Support an operator’s manual selection and score it by the same agreement. Explain the difference from the recommended 
+selection by identifying the pairs that gained or lost evidence and the associated credit difference. 
+• For a small catalogue, establish the optimum through independent enumeration. For the largest assessed catalogue, 
+document the search strategy, measured running cost and an argument for why it returns the required result. 
+ 
+The Director’s Challenge 
+• The panel will remove a station from consideration after the first recommendation. Keep the original visible, produce a 
+feasible alternative and explain the largest change in pair contribution. This exercise must leave the operational campaign 
+untouched. 
+• Compare the best plan with a policy that visits stations by decreasing forecast, breaking ties by identifier and accepting 
+each station that fits. Explain any case in which the two policies disagree about the value of an instrument. 
+• Propose a second experiment in which the director receives one extra credit. Report the change in optimum score and 
+identify whether the credit bought new information. The panel must be able to reproduce the result using the release. 
+• An approved plan is a deliberate action by the director. Running the search, changing a filter or previewing a comparison 
+must never commit resources. 
+ 
+The Second Site Debate 
+Two observers offer separate telescopes in the same weather zone. The first site has an excellent weather forecast, while the second 
+sits closer to the boundary between two predicted tracks. A donor offers to fund either instrument. The director asks whether it is 
+worth moving the second instrument to a different zone at the same cost. 
+• Construct a small, valid catalogue that makes this question meaningful. Use the same station measurements and candidate 
+weights for both comparisons. Change only the proposed zone assignment. 
+• Show every feasible plan for the small instance, highlight the decision under each proposal and account for the change in 
+value. Supply the catalogue and the command needed to repeat the comparison. 
+• State what the assumed weather relationship can and cannot establish about a real observing campaign. 
+
+Page 5 of 10  
+Field Evidence and Scientific Reconstruction 
+Rules of Custody 
+• A campaign progresses from Draft to Live to Sealed. A director may replace the saved selection during Draft. Locking a 
+valid saved selection begins Live operations and freezes the observing conditions for that campaign. 
+• An observer submits evidence for a deployed site during Live operations. A HIT requires two integer local readings 
+between −60000 and 60000 milliseconds with the second strictly later than the first. MISS and CLOUD carry no contact 
+readings. 
+• A MISS records an uninterrupted clear view. CLOUD means that the optical evidence is unavailable. A station that has 
+yet to report remains pending. Display all three situations distinctly throughout the workflow. 
+• The first report for a station has revision 1. Each accepted replacement advances the station revision by exactly one. 
+Retain earlier evidence and identify the currently effective reading. Use only the latest accepted revision in a 
+reconstruction. 
+• The director may seal a Live campaign when every deployed site has reported. A sealed campaign is immutable. If 
+evidence is inconclusive, preserve that conclusion and its supporting measurements in the publication. 
+ 
+Ranking the Candidate Shadows 
+Begin with the normalised priors. For each candidate, multiply its prior by one likelihood factor for each effective observation. 
+Divide each resulting weight by the sum of all resulting weights. Display the candidates in decreasing posterior probability, using 
+ascending identifier to resolve equal values. 
+• An absent observation or CLOUD contributes a factor of 1. For a MISS use 0.98 if the candidate predicts no disappearance 
+and 0.02 if it predicts a disappearance. A HIT against a predicted clear view contributes 0.02. 
+• For a HIT against a predicted disappearance, convert both readings to network time. Let a and b be the observed minus 
+predicted contacts in milliseconds. Use the factor 0.98 × exp(−(a² + b²) / (2 × 200²)). 
+• Calculate in a numerically stable way. Preserve finite probabilities even when the evidence is very unlikely under every 
+candidate. Demonstrate that the unrounded distribution sums to one within 0.000001. 
+• Call a candidate supported only when its probability is at least 0.80 and at least two distinct stations supplied clear 
+readings. In all other cases report an inconclusive result. This decision rule belongs to the simulation. 
+ 
+Independent Scientific Review 
+• Display the probability assigned to each disk, its centre and radius, the effective station readings and the effect of each 
+reading on the result. Present the selected candidate’s predicted contacts alongside the corrected observations. 
+• Allow the analyst to remove one reading in a temporary comparison. Recompute the distribution and show whether 
+support for the leading candidate changes. The comparison must preserve the sealed record and the original publication. 
+• Export the evidence, model and catalogue identifiers, complete decision history, final distribution and verdict in a portable 
+machine-readable package. Include a human-readable account of which observations support or weaken the conclusion. 
+• An independent reviewer using a clean environment must be able to reproduce the result without sending any new 
+observations to the operational service. 
+ 
+The Publication Decision 
+The press officer wants to publish the radius of the asteroid as a single number. Write the statement your application would issue 
+for Meridian. A reader should be able to distinguish the conclusion supported by the chosen family of disks from a direct physical 
+measurement. 
+• Repeat the analysis after replacing every effective reading with CLOUD in a separate simulation. Explain what evidence 
+is available for a claim and what further observation would be most informative. 
+• The panel may supply two disks that produce the same contact predictions across all deployed stations. Present their 
+relative support and explain whether any available reading can distinguish them. Preserve both candidates in the 
+publication. 
+
+Page 6 of 10  
+The Observation Console 
+Role-Based Access and Navigation 
+The director works from a laptop with the whole network in view. An observer may be entering negative contact times on a phone 
+under poor lighting. A reviewer needs an accurate account of the campaign even if a connection fails while the public result is being 
+prepared. Design each path around its user’s decisions. 
+• Provide a responsive React single-page application with distinct routes for planning, observation and reconstruction. Link 
+directly to a named campaign and an authorised historical view. Preserve the intended destination when a user signs in. 
+• The director may save, lock and seal. The observer may submit and revise observations. The analyst has read access and 
+may run previews and export evidence. All three roles may inspect the catalogue, saved plan, observations and journal. 
+• Use server-issued JWTs and enforce permissions on every protected operation. Sign-out must clear the active user’s 
+working data. An expired session must distinguish authentication failure from an empty campaign. 
+• Represent the observation map in a second form that can be read without colour or precise pointer movements. Expose 
+status, units, predicted readings and site identifiers through accessible labels and keyboard navigation. 
+• Use Bootstrap grid and utilities with your own responsive CSS. Demonstrate at a phone width of 390 pixels and a desktop 
+width of 1366 pixels. Keep the active campaign and whether the user is looking at a preview clearly visible. 
+ 
+Interaction and State 
+• Apply functional components and controlled forms. Use React Router for navigation, Context for a shared concern, Redux 
+for coordinated application state and a custom hook for a remote data lifecycle. Explain where each state value belongs. 
+• Show visible loading, empty, rejected, pending and accepted states. A network timeout does not determine whether a 
+command committed. Offer a safe recovery path that preserves the operator’s submitted identity and input. 
+• Display a visible distinction between an unsaved selection, the last saved plan and the locked network. The director must 
+be able to compare plans while an observer continues to see the committed deployment. 
+• A historical view displays its campaign name and version throughout. Receiving a new live update must leave the 
+historical comparison stable. Returning to live mode must obtain the current committed version. 
+• After a successful write, connected consoles displaying that campaign must reflect the decision within ten seconds under 
+normal local conditions. Use polling, server-sent events or WebSockets and describe your trade-off. 
+ 
+An Observer’s Shift 
+• Run three independent sessions. Have the director lock a deployment while an observer has an older view open. Enter 
+field evidence and have the analyst explain the change in ranking without accessing the server terminal. 
+• Demonstrate an interruption during data entry. Reopen the application and identify the last acknowledged reading, any 
+pending work and the next permissible action. Keep private drafts scoped to their campaign and operator. 
+• Present one coherent publication view that shows the observed track, supporting measurements, remaining uncertainty 
+and the release identifier. It must remain legible when printed without the interactive controls. 
+• Include a short usability record from a person who did not develop the application. Record the task, a difficulty they 
+encountered, the design decision that followed and how you checked its effect. 
+ 
+Presentation at the Defence 
+• The panel will choose a station on the map and ask for its cost, weather estimate, predicted contact interval and latest 
+evidence. Allow these values to be inspected together without navigating through unrelated administration screens. 
+• Show a planning preview and its saved counterpart side by side. Identify changed sites by name. Provide a numerical 
+description of the score difference for users who cannot interpret the graphic. 
+• Explain which browser state survives a refresh, which information is fetched again, and how a reviewer can return to the 
+selected historical decision using a shared link after signing in. 
+
+Page 7 of 10  
+Service Contracts and Data Integrity 
+The API Boundary 
+The network accepts observations through more than one server. The observer can lose the response to a successful write and send 
+the same command again. The review panel must still be able to tell precisely which decision was made, who made it and what the 
+instruments showed at that point. 
+• Run a NestJS application with dependency injection. Separate transport validation, authorisation, scientific decisions and 
+persistence. Use a guard, validated DTOs, a request identifier and consistent HTTP error responses. 
+• Retain POST /login and the authenticated catalogue, search, score, campaign and event operations described in the starter. 
+Document any additional interfaces and provide an executable Postman collection with environment variables. 
+• A decision carries a campaign, an authenticated actor, a stable command key, the observed campaign version, an action 
+and its permitted payload. Reject unknown fields and data that do not belong to the selected action. 
+• Use 400 for malformed input, 401 for absent or invalid credentials, 403 for forbidden operations and 409 for a conflict 
+with accepted state. A failed decision must leave the operational state and scientific evidence unchanged. 
+ 
+PostgreSQL and TypeORM 
+• Use PostgreSQL as the system of record for the assessed deployment. Maintain TypeORM mappings, database 
+constraints, versioned migrations and a repeatable way to initialise a fresh database. Demonstrate an upgrade with existing 
+campaign data. 
+• Use one transaction for an accepted command, its resulting state, its historical entry and the response required for replay. 
+Each distinct accepted decision increments the campaign version exactly once, beginning at one. 
+• An identical command from the same actor with the same campaign key returns the original successful response. A reused 
+key carrying different meaning is a conflict. Compare the full validated command, treating the order of selected sites as 
+immaterial. 
+• A new command must refer to the current version. Two valid, different commands based on the same version cannot both 
+advance it. Record one defensible order across replicas, including when the campaign has no prior row. 
+• Use database locks with a documented scope and acquisition order. Demonstrate the lock behaviour using two 
+independent database connections and a bounded wait. Explain how unrelated campaigns continue to make progress. 
+• Provide the actual query plan for a frequently used history or lookup query on a substantial synthetic dataset. Explain how 
+the chosen index affects that plan and the cost of recording a new event. 
+ 
+Reconstruction from the Journal 
+• Retain a durable sequence of decisions containing campaign version, command identity, actor, action, event timestamp, 
+validated input and the relevant catalogue and model identities. Protect historical evidence from ordinary application 
+edits. 
+• Version zero means the opening state. Version n includes the first n accepted commands for that campaign. A requested 
+version beyond its latest decision is invalid. An omitted version requests the live view. 
+• Write a separate replay command that consumes the opening data and journal in version order. Recalculate the final result 
+from accepted inputs. Compare it with the published state and identify the earliest divergence if they differ. 
+• Restore a database backup into a separate instance, run the same replay and demonstrate agreement. Keep secrets and raw 
+access tokens outside the evidence package. 
+ 
+The Archivist’s Question 
+An independent reviewer is given a publication and a journal exported on a different machine. The reviewer will choose a decision 
+halfway through the campaign and ask whether later measurements were needed to reproduce it. 
+• Provide the opening data and the minimum evidence required for that point. Explain how a reviewer can associate each 
+accepted observation with its deployment, model and original operator. 
+• State which records would be sufficient to resume after a process restart and which derived values can be regenerated. 
+Support that distinction by restoring a separate working copy. 
+
+Page 8 of 10  
+Running the Observatory as a Service 
+Load Distribution and Caching 
+The examiner will operate the application through a single network address. Behind this address, either API replica must be capable 
+of handling the next request. A browser session cannot depend on which process happened to answer the login request. 
+• Use Docker Compose to run the application image twice behind NGINX or an equivalent load balancer. Include 
+PostgreSQL, Redis, Prometheus and Grafana. Supply health checks, persistent database storage and configuration outside 
+the image. 
+• Use one release image and distinct instance identifiers. Demonstrate request distribution from response headers and logs. 
+Keep PostgreSQL and Redis off public ports. Restrict monitoring access to the examination environment. 
+• Use Redis for a measured read path. Document the key structure, expiry, invalidation and fallback. Demonstrate a cold 
+read, a warm read and a read following a committed decision. The latest view must reflect the acknowledged version. 
+• Read the same historical publication through both replicas. Show that users receive the requested campaign and version 
+regardless of previous queries. Replacing an API process must preserve the accepted journal. 
+• Continue essential decisions when Redis is unavailable. State the effect on latency and database load. Distinguish an 
+unavailable authoritative database from a campaign with no recorded observations. 
+ 
+Observability and Incident Response 
+• Use Prometheus to collect request counts, response classes, latency distributions, cache activity and replica availability. 
+Track the rate of accepted scientific decisions separately from transport activity. Keep labels bounded. 
+• Provision a Grafana dashboard from the repository. Include traffic by replica, 95th percentile latency, HTTP failure rate, 
+cache hit ratio, accepted decisions and service health. Let an examiner recreate the panels from a fresh installation. 
+• Write structured logs that link an HTTP request with the handling replica and the outcome of the operation. Demonstrate 
+how to follow one decision from the browser to its journal entry without recording a password or bearer token. 
+• Define one alert for loss of redundancy and one for degraded user experience. State the evaluation window, threshold, 
+evidence to inspect, first response and recovery condition. Trigger at least one alert in the isolated examination 
+environment. 
+ 
+The Lost Replica Exercise 
+• Warm the system with 100 reads. Run a measured workload of 1,000 operations using 20 concurrent clients, including at 
+least 100 decisions across independent campaigns. Report hardware, data size, request mix, throughput, p50, p95 and 
+error counts. 
+• On the declared local hardware, target a p95 below 500 ms for live campaign reads and fewer than 1% unexpected failures 
+in the healthy run. Report deliberate conflicts separately. Explain the limiting resource if a target is missed. 
+• Repeat the workload while taking one API replica out of service. Restore it and verify that it handles traffic again. 
+Reconcile the unique accepted keys against the journal and account for every unacknowledged operation. 
+• Submit the workload generator, raw results, dashboard evidence and a concise incident report. The report must link the 
+observed symptom to measured evidence, a corrective decision and a repeatable recovery check. 
+ 
+Operating Limits 
+• A read is measured from the test client sending the request until the complete response is received. Sort successful 
+durations and select the item at rank ceiling(0.95 × count) for the reported p95. Report timeouts and unsuccessful 
+responses independently. 
+• Use the same inputs and workload seed for the healthy and interrupted runs. Record how many requests reached each 
+instance, how long redundancy was lost and the point at which service was restored. 
+• The panel will select one interval from the graphs. Correlate the interval with a request record and a database outcome. 
+Where the data cannot support a conclusion, state the additional measurement that would be needed. 
+
+Page 9 of 10  
+Engineering, Verification and Delivery 
+Managing Your Codebase 
+• Use a private Git repository and a visible Agile board. Express work as user outcomes with acceptance criteria, ownership, 
+dependencies and review state. Retain the original starter as an identifiable baseline. 
+• Write a definition of done covering implementation, verification, review and deployment. Demonstrate a user story 
+moving from the board through a branch, a reviewed pull request and an automated check to an identifiable release. 
+• Record at least three significant engineering decisions. For each, identify the constraint, competing options, selected 
+approach and evidence that could cause you to reconsider it. Include one decision about a scientific assumption. 
+• Write your own code and tests and document your self-review. Provide a work record linked to the relevant commits and 
+pull requests. Commit counts alone do not establish individual understanding. 
+ 
+Automated Verification 
+• Use independent expected results. Include at least 24 meaningful automated cases covering scientific calculations, API 
+and persistence behaviour, concurrent operations and browser workflows. Include at least three end-to-end browser 
+journeys. 
+• Generate small synthetic campaigns from a recorded seed. Compare the application with an independently written 
+calculation. Explain the tolerance used for floating-point results and the evidence used to judge discrete decisions. 
+• For each material change, preserve a minimal reproducible input, the expected and observed outcomes, the reasoning 
+behind the change and a repeatable check. The review panel may ask you to reproduce this evidence on the original 
+baseline. 
+• Run integration tests against real PostgreSQL and Redis services. Demonstrate the difference between checking an 
+isolated function and exercising the same decision through the complete deployed application. 
+ 
+Continuous Integration and Continuous Delivery 
+• Use GitHub Actions to install from the lockfile, check formatting and types, build the client and API, run tests, inspect 
+dependencies and scan the container. Retain machine-readable results. A failed required check must prevent promotion. 
+• Build an immutable image from the approved revision and publish it to a registry. Identify the release by commit and 
+image digest. Promote the same tested image through a staging environment and a separately approved examination 
+environment. 
+• Apply database changes in a controlled step. Confirm health, run an authenticated rehearsal and verify the expected release 
+identifier. Demonstrate a failed release in isolation, restoration of the previous image and verification of existing records. 
+• Use scoped credentials and protected deployment settings. Keep production credentials out of student repositories, logs 
+and exported evidence. A local or institution-hosted runner and isolated Compose environments are acceptable. 
+• Submit a release record linking a board item, source revision, test run, image digest, deployment outcome and rollback 
+evidence. Include the exact commands that an examiner needs for a clean launch. 
+ 
+Use of Artificial Intelligence 
+• AI tools may be used for requirements analysis, coding, test design, documentation and review. Record significant 
+assistance, the claim or output considered, the evidence used to check it and the final engineering decision. 
+• You must explain an AI-assisted decision or an independently evaluated alternative. Never upload passwords, private 
+keys or other students’ work. You remain responsible for every result you present. 
+ 
+A Release the Panel Can Reproduce 
+• The panel starts with an empty working directory. Use the submitted release tag and configuration guide to initialise a 
+clean environment, run a campaign and preserve its publication. Identify the software and data versions in the resulting 
+record. 
+• Demonstrate the same procedure after a permitted configuration change. A successful deployment must be evidenced by 
+an application-level result in addition to passing infrastructure checks. 
+
+Page 10 of 10  
+Final Examination and Assessment 
+The Review Panel 
+The panel supplies a new catalogue and opens a fresh campaign. You explain the recommended deployment and operate the 
+observing console. The panel may then change the available stations, interrupt a service or ask for an earlier scientific conclusion. 
+You may be asked to switch console roles at any point. 
+• Demonstrate one full campaign from validated input to sealed publication. Show the effect of a different observing choice 
+without altering the official evidence. The panel will compare your explanation with the journal. 
+• Submit a single archive containing the versioned source, lockfile, data, training and replay commands, tests, Postman 
+collection, deployment configuration, operations guide, scientific report and your individual work record. Include a 
+manifest of the files. 
+• Provide the repository and release references through the approved course channel. Include a local demonstration path 
+using synthetic data. A video or a set of screenshots may support the defence but cannot replace the running application. 
+ 
+Marks Distribution (150 Marks) 
+Your release carries 130 marks. You earn up to 20 additional marks through the individual practical defence. The same technical 
+evidence may be inspected from several perspectives, but each criterion is scored once. 
+• Responsive console and navigation (14 marks). Award 5 for usable role-specific journeys, 4 for the responsive and 
+accessible presentation and 5 for meaningful visualisation of the observing geometry. 
+• Interactive state and evidence views (16 marks). Award 6 for coordinated React state and forms, 5 for recovery and 
+feedback and 5 for accurate historical and comparative views. 
+• Geometry and network optimisation (20 marks). Award 5 for contact predictions, 8 for a feasible optimum, 4 for an 
+independent check and 3 for explaining the change under a revised constraint. 
+• Weather prediction (12 marks). Award 4 for data preparation and reproducibility, 4 for defensible evaluation and 4 for 
+consistent use of the operational model in the application. 
+• Scientific reconstruction (14 marks). Award 6 for likelihoods and ranking, 4 for the verdict and supporting evidence and 
+4 for independent reproduction of a publication. 
+• API, security and data integrity (20 marks). Award 5 for validated role-based services, 7 for transaction and lock 
+behaviour, 4 for command identity and 4 for durable history and restoration. 
+• Distributed service operation (14 marks). Award 4 for load distribution and caching, 5 for meaningful telemetry and alerts 
+and 5 for measured performance and recovery. 
+• Testing and release engineering (14 marks). Award 5 for independent automated tests, 5 for the delivery pipeline and 4 
+for deployment and rollback evidence. 
+• Individual engineering practice (6 marks). Award 2 for traceable work, 2 for documented self-review and ownership and 
+2 for evidence-based decisions about technical and AI-assisted work. 
+• Individual practical defence (20 marks). Award 8 for tracing and adapting an interface interaction and 12 for explaining, 
+changing and verifying a server-side decision on unfamiliar input. 
+ 
+Evidence During the Viva 
+The panel may ask you to explain the path from a browser event to a persisted observation, or to defend a decision that you chose 
+to reject. You can earn marks for a well-supported explanation of uncertainty. An assertion that a framework, a library or an AI tool 
+produced the result is insufficient evidence of understanding. 
+ 
+Good Luck !!! ☺ 

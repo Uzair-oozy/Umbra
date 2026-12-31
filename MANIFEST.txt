@@ -1,0 +1,28 @@
+UMBRA FINAL EXAMINATION RELEASE
+
+Student/Roll Number: __________________
+Date: 2026-12-31
+
+Included evidence:
+- Umbra_Exam_Report.pdf
+- README.md
+- package.json
+- package-lock.json
+- tsconfig.json
+- Dockerfile
+- compose.yaml
+- src/ (application, scientific, state and persistence code)
+- web/ (React console)
+- tests/sky.test.cjs
+- scripts/ (training, replay, field, load and verification clients)
+- data/sky.json, data/model.json, data/nights.json, data/meridian.json
+- exports/meridian.json
+- ops/ (PostgreSQL schema, Prometheus, Grafana and NGINX configuration)
+- ops/Umbra.postman_collection.json
+- .github/ (delivery workflow)
+
+Not included:
+- node_modules/
+- public/ and dist/ generated build output
+- umbra.sqlite local database
+- credentials and local environment files
